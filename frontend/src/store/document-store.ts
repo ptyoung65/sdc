@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import { Document, DocumentStatus, DocumentType, DocumentState, SearchQuery, SearchResult } from '@/types'
 import { generateId } from '@/lib/utils'
 
-interface DocumentStore extends DocumentState {
+interface DocumentStore extends Omit<DocumentState, 'uploadDocument'> {
   // Actions
   uploadDocument: (file: File, metadata?: Partial<Document>) => Promise<Document>
   deleteDocument: (id: string) => void
@@ -33,14 +33,13 @@ export const useDocumentStore = create<DocumentStore>()(
       // Initial state
       documents: [],
       isLoading: false,
-      error: undefined,
       processingQueue: [],
       searchHistory: [],
 
       // Document management
       uploadDocument: async (file: File, metadata = {}) => {
         try {
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           // Create document object
           const document: Document = {
@@ -93,12 +92,17 @@ export const useDocumentStore = create<DocumentStore>()(
           get().removeFromProcessingQueue(document.id)
 
           // Update document in store
-          get().updateDocument(document.id, {
+          const updateData: any = {
             status: DocumentStatus.READY,
             content: processedDocument.content,
-            metadata: processedDocument.metadata,
-            chunks: processedDocument.chunks,
-          })
+          }
+          if (processedDocument.metadata) {
+            updateData.metadata = processedDocument.metadata
+          }
+          if (processedDocument.chunks) {
+            updateData.chunks = processedDocument.chunks
+          }
+          get().updateDocument(document.id, updateData)
 
           set({ isLoading: false })
           return processedDocument
@@ -109,10 +113,12 @@ export const useDocumentStore = create<DocumentStore>()(
           // Update document status to error
           if (get().documents.length > 0) {
             const lastDocument = get().documents[0]
-            get().updateDocument(lastDocument.id, {
-              status: DocumentStatus.ERROR,
-            })
-            get().removeFromProcessingQueue(lastDocument.id)
+            if (lastDocument) {
+              get().updateDocument(lastDocument.id, {
+                status: DocumentStatus.ERROR,
+              })
+              get().removeFromProcessingQueue(lastDocument.id)
+            }
           }
 
           set({
@@ -140,7 +146,7 @@ export const useDocumentStore = create<DocumentStore>()(
 
       searchDocuments: async (query: SearchQuery) => {
         try {
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           // Add to search history
           if (query.query.trim()) {
@@ -190,7 +196,13 @@ export const useDocumentStore = create<DocumentStore>()(
       },
 
       setError: (error: string | undefined) => {
-        set({ error })
+        if (error !== undefined) {
+          set({ error } as Partial<DocumentStore>)
+        } else {
+          const state = get()
+          delete (state as any).error
+          set(state)
+        }
       },
 
       // Processing queue management

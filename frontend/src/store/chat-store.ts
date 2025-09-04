@@ -27,7 +27,6 @@ export const useChatStore = create<ChatStore>()(
       conversations: [],
       currentConversation: null,
       isLoading: false,
-      error: undefined,
 
       // Actions
       createConversation: () => {
@@ -85,7 +84,7 @@ export const useChatStore = create<ChatStore>()(
 
           // Add user message
           get().addMessage(conversation.id, userMessage)
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           // Generate conversation title if it's the first message
           if (conversation.messages.length === 0) {
@@ -261,11 +260,19 @@ export const useChatStore = create<ChatStore>()(
       },
 
       setError: (error: string | undefined) => {
-        set({ error })
+        if (error !== undefined) {
+          set({ error } as Partial<ChatStore>)
+        } else {
+          const state = get()
+          delete (state as any).error
+          set(state)
+        }
       },
 
       clearError: () => {
-        set({ error: undefined })
+        const state = get()
+        delete (state as any).error
+        set(state)
       },
     }),
     {

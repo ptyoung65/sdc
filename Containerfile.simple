@@ -1,0 +1,54 @@
+# Simple single-stage build for development
+
+FROM node:20-alpine AS base
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies if needed
+RUN apk update && apk add --no-cache \
+    python3 \
+    py3-pip \
+    gcc \
+    musl-dev \
+    && rm -rf /var/cache/apk/*
+
+# Copy package files
+COPY frontend/package*.json ./frontend/
+COPY backend/requirements.txt ./backend/
+
+# Install frontend dependencies
+WORKDIR /app/frontend
+RUN npm ci --only=production --no-audit
+
+# Install Python dependencies
+WORKDIR /app/backend
+RUN pip3 install --no-cache-dir -r requirements.txt
+
+# Copy application code
+WORKDIR /app
+COPY frontend/ ./frontend/
+COPY backend/ ./backend/
+COPY scripts/ ./scripts/
+
+# Build frontend
+WORKDIR /app/frontend
+RUN npm run build
+
+# Switch to backend
+WORKDIR /app/backend
+
+# Create non-root user
+RUN adduser -D -s /bin/sh appuser
+RUN chown -R appuser:appuser /app
+USER appuser
+
+# Expose port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD python3 -c "import requests; requests.get('http://localhost:8000/health')" || exit 1
+
+# Start command
+CMD ["python3", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

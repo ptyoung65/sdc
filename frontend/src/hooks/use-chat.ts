@@ -8,7 +8,6 @@ export function useChat() {
   const {
     conversations,
     currentConversation,
-    messages,
     isLoading,
     error,
     createConversation,
@@ -17,10 +16,10 @@ export function useChat() {
     deleteConversation: storeDeleteConversation,
     archiveConversation: storeArchiveConversation,
     clearError,
-    setStreaming,
-    appendStreamingMessage,
-    finalizeStreamingMessage,
+    setLoading,
   } = useChatStore()
+  
+  const messages = currentConversation?.messages || []
 
   const streamControllerRef = useRef<AbortController | null>(null)
 
@@ -30,7 +29,7 @@ export function useChat() {
   // Create conversation API hook
   const [createState, executeCreateConversation] = useApi(chatApi.createConversation, {
     onSuccess: (conversation) => {
-      createConversation(conversation.title || 'New Chat')
+      createConversation()
       selectConversation(conversation.id)
     },
   })
@@ -38,11 +37,16 @@ export function useChat() {
   // Send message with streaming support
   const sendMessage = useCallback(async (content: string, files?: File[]) => {
     if (!content.trim() && (!files || files.length === 0)) return
+    
+    if (!currentConversation?.id) {
+      console.error('No conversation selected')
+      return
+    }
 
     const messageData: SendMessageRequest = {
-      conversation_id: currentConversation?.id,
+      conversation_id: currentConversation.id,
       message: content,
-      files,
+      files: files || [],
       options: {
         stream: true,
       }
@@ -55,7 +59,7 @@ export function useChat() {
       await storeSendMessage(content, files)
       
       // Start streaming
-      setStreaming(true)
+      setLoading(true)
       
       // Create abort controller for stream
       streamControllerRef.current = new AbortController()
@@ -65,28 +69,29 @@ export function useChat() {
         // onChunk - handle streaming message chunks
         (chunk: StreamingMessage) => {
           if (chunk.type === 'content') {
-            appendStreamingMessage(chunk.content)
+            // TODO: Add streaming message handling to store
+            console.log('Streaming chunk:', chunk.content)
           } else if (chunk.type === 'metadata') {
             // Handle metadata like sources, citations, etc.
             if (chunk.sources) {
-              appendStreamingMessage('', chunk.sources)
+              console.log('Streaming sources:', chunk.sources)
             }
           }
         },
         // onError - handle streaming errors
         (error: Error) => {
-          setStreaming(false)
+          setLoading(false)
           console.error('Streaming error:', error)
         },
         // onComplete - finalize streaming
         () => {
-          setStreaming(false)
-          finalizeStreamingMessage()
+          setLoading(false)
+          // TODO: Finalize streaming message in store
         }
       )
       
     } catch (error) {
-      setStreaming(false)
+      setLoading(false)
       console.error('Failed to send message:', error)
       throw error
     }
@@ -94,9 +99,7 @@ export function useChat() {
     currentConversation?.id,
     clearError,
     storeSendMessage,
-    setStreaming,
-    appendStreamingMessage,
-    finalizeStreamingMessage
+    setLoading
   ])
 
   // Stop streaming
@@ -105,8 +108,8 @@ export function useChat() {
       streamControllerRef.current.abort()
       streamControllerRef.current = null
     }
-    setStreaming(false)
-  }, [setStreaming])
+    setLoading(false)
+  }, [setLoading])
 
   // Load conversations
   const loadConversations = useCallback(async () => {

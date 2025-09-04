@@ -1,13 +1,18 @@
 import type { Metadata } from 'next'
-import { Inter, JetBrains_Mono } from 'next/font/google'
+import { Inter, JetBrains_Mono, Noto_Sans_KR } from 'next/font/google'
 import './globals.css'
 import { cn } from '@/lib/utils'
 import { ThemeProvider } from '@/components/theme-provider'
-import { Toaster } from '@/components/ui/toaster'
+import { ClientToaster } from '@/components/client-toaster'
 
 const inter = Inter({ 
   subsets: ['latin'],
   variable: '--font-inter'
+})
+
+const notoSansKR = Noto_Sans_KR({
+  subsets: ['latin'],
+  variable: '--font-noto-sans-kr'
 })
 
 const jetbrainsMono = JetBrains_Mono({ 
@@ -26,11 +31,12 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
   },
-  viewport: {
-    width: 'device-width',
-    initialScale: 1,
-    maximumScale: 1,
-  },
+}
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#ffffff' },
     { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
@@ -47,6 +53,7 @@ export default function RootLayout({
       <body className={cn(
         'min-h-screen bg-background font-sans antialiased',
         inter.variable,
+        notoSansKR.variable,
         jetbrainsMono.variable
       )}>
         <ThemeProvider
@@ -58,7 +65,7 @@ export default function RootLayout({
           <div className="relative flex min-h-screen flex-col">
             <div className="flex-1">{children}</div>
           </div>
-          <Toaster />
+          <ClientToaster />
         </ThemeProvider>
       </body>
     </html>

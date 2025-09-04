@@ -6,12 +6,17 @@ import { useApi } from './use-api'
 
 export function useAuth() {
   const router = useRouter()
-  const { user, isAuthenticated, login: setUser, logout: clearUser } = useAuthStore()
+  const { user, isAuthenticated, logout: clearUser } = useAuthStore()
+  const store = useAuthStore()
 
   // Login API hook
   const [loginState, executeLogin] = useApi(authApi.login, {
     onSuccess: (response) => {
-      setUser(response.user, response.access_token, response.refresh_token)
+      // Store tokens in localStorage
+      localStorage.setItem('access_token', response.access_token)
+      localStorage.setItem('refresh_token', response.refresh_token)
+      // Update store with user data
+      store.updateProfile(response.user)
       router.push('/chat')
     },
   })
@@ -19,7 +24,11 @@ export function useAuth() {
   // Register API hook
   const [registerState, executeRegister] = useApi(authApi.register, {
     onSuccess: (response) => {
-      setUser(response.user, response.access_token, response.refresh_token)
+      // Store tokens in localStorage
+      localStorage.setItem('access_token', response.access_token)
+      localStorage.setItem('refresh_token', response.refresh_token)
+      // Update store with user data
+      store.updateProfile(response.user)
       router.push('/chat')
     },
   })
@@ -96,7 +105,7 @@ export function useRequireAuth() {
 }
 
 export function useProfile() {
-  const { user, updateUser } = useAuthStore()
+  const { user, updateProfile: updateUser } = useAuthStore()
 
   // Get profile API hook
   const [profileState, executeGetProfile] = useApi(authApi.getProfile, {

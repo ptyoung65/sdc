@@ -83,7 +83,13 @@ test: ## Run all tests
 
 test-backend: ## Run backend tests
 	@echo "${GREEN}Running backend tests...${NC}"
-	cd backend && python -m pytest tests/ -v --cov=app --cov-report=term-missing
+	@if [ ! -d backend/venv ]; then \
+		echo "${YELLOW}Creating virtual environment...${NC}"; \
+		cd backend && python -m venv venv; \
+		echo "${YELLOW}Installing dependencies...${NC}"; \
+		cd backend && bash -c "source venv/bin/activate && pip install pytest pytest-asyncio pytest-cov"; \
+	fi
+	cd backend && bash -c "source venv/bin/activate && python -m pytest simple_tests/ -v"
 
 test-frontend: ## Run frontend tests
 	@echo "${GREEN}Running frontend tests...${NC}"

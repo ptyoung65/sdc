@@ -1,0 +1,23 @@
+# Minimal containerfile for development
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONPATH=/app/backend
+ENV PYTHONUNBUFFERED=1
+
+# Set working directory
+WORKDIR /app
+
+# Copy backend requirements and install
+COPY backend/requirements.txt ./backend/
+RUN python3 -m pip install --upgrade pip && \
+    python3 -m pip install --no-cache-dir -r backend/requirements.txt
+
+# Copy application code
+COPY backend/ ./backend/
+
+# Expose port
+EXPOSE 8000
+
+# Start command
+CMD ["python3", "-m", "uvicorn", "backend.app.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -161,39 +161,43 @@ export const useNotifications = () => {
   const { addNotification, removeNotification, notifications } = useUIStore()
 
   const showSuccess = (title: string, message?: string, duration?: number) => {
-    addNotification({
+    const notif: any = {
       type: 'success',
       title,
-      message,
-      duration,
-    })
+    }
+    if (message) notif.message = message
+    if (duration) notif.duration = duration
+    addNotification(notif)
   }
 
   const showError = (title: string, message?: string, duration?: number) => {
-    addNotification({
+    const notif: any = {
       type: 'error',
       title,
-      message,
       duration: duration || 10000, // Error notifications last longer by default
-    })
+    }
+    if (message) notif.message = message
+    addNotification(notif)
   }
 
   const showWarning = (title: string, message?: string, duration?: number) => {
-    addNotification({
+    const notif: any = {
       type: 'warning',
       title,
-      message,
-      duration,
-    })
+    }
+    if (message) notif.message = message
+    if (duration) notif.duration = duration
+    addNotification(notif)
   }
 
   const showInfo = (title: string, message?: string, duration?: number) => {
-    addNotification({
+    const notif: any = {
       type: 'info',
       title,
-      message,
-      duration,
-    })
+    }
+    if (message) notif.message = message
+    if (duration) notif.duration = duration
+    addNotification(notif)
   }
 
   return {
@@ -234,6 +238,7 @@ export const useTheme = () => {
       return () => mediaQuery.removeEventListener('change', handleChange)
     } else {
       root.classList.add(theme)
+      return undefined
     }
   }, [theme])
 

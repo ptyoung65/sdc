@@ -45,10 +45,13 @@ export function useDocuments() {
   const uploadDocument = useCallback(async (data: UploadDocumentRequest) => {
     try {
       // Use store method which handles API call and state updates
-      return await storeUploadDocument(data.file, {
-        title: data.title,
+      const metadata: any = {
         ...data.metadata,
-      })
+      }
+      if (data.title) {
+        metadata.title = data.title
+      }
+      return await storeUploadDocument(data.file, metadata)
     } catch (error) {
       console.error('Failed to upload document:', error)
       throw error
@@ -193,12 +196,12 @@ export function useDocuments() {
       const filename = `${document?.title || 'document'}.${format}`
       
       const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
+      const a = window.document.createElement('a')
       a.href = url
       a.download = filename
-      document.body.appendChild(a)
+      window.document.body.appendChild(a)
       a.click()
-      document.body.removeChild(a)
+      window.document.body.removeChild(a)
       URL.revokeObjectURL(url)
       
       return blob

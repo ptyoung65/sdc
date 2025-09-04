@@ -86,7 +86,7 @@ class SearchParams(BaseModel):
     query: str = Field(min_length=1, description="Search query")
     filters: Optional[Dict[str, Any]] = Field(None, description="Search filters")
     sort_by: Optional[str] = Field(None, description="Sort field")
-    sort_order: Optional[str] = Field(default="desc", regex="^(asc|desc)$", description="Sort order")
+    sort_order: Optional[str] = Field(default="desc", pattern="^(asc|desc)$", description="Sort order")
 
 
 class SortOrder(str, Enum):
@@ -121,7 +121,7 @@ class FilterCondition(BaseModel):
 class ComplexFilter(BaseModel):
     """Complex filter with multiple conditions"""
     conditions: List[FilterCondition] = Field(description="Filter conditions")
-    logic: str = Field(default="and", regex="^(and|or)$", description="Logic operator between conditions")
+    logic: str = Field(default="and", pattern="^(and|or)$", description="Logic operator between conditions")
 
 
 class HealthCheckResponse(BaseModel):

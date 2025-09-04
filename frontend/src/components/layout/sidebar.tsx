@@ -157,12 +157,12 @@ export function Sidebar({
       animate={isCollapsed ? "collapsed" : "expanded"}
       transition={{ duration: 0.3, ease: "easeInOut" }}
       className={cn(
-        "border-r bg-muted/30 backdrop-blur-sm flex flex-col overflow-hidden",
+        "border-r bg-card flex flex-col overflow-hidden",
         className
       )}
     >
       {/* Header */}
-      <div className="p-4 border-b flex items-center justify-between">
+      <div className="p-4 flex items-center justify-between">
         <AnimatePresence>
           {!isCollapsed && (
             <motion.h2
@@ -170,40 +170,40 @@ export function Sidebar({
               initial="collapsed"
               animate="expanded"
               exit="collapsed"
-              className="font-semibold text-lg"
+              className="font-medium text-sm text-foreground/80"
             >
-              대화 목록
+              대화
             </motion.h2>
           )}
         </AnimatePresence>
         
         <div className="flex items-center gap-1">
           <Button
-            variant="outline"
+            variant="ghost"
             size={isCollapsed ? "icon" : "sm"}
             onClick={handleNewConversation}
-            className="shrink-0"
+            className="shrink-0 h-7 w-7 p-0"
           >
-            <Plus className="h-4 w-4" />
-            {!isCollapsed && <span className="ml-1">새 대화</span>}
+            <Plus className="h-3.5 w-3.5" />
+            {!isCollapsed && <span className="ml-1 text-xs">새 대화</span>}
           </Button>
           
           <Button
             variant="ghost"
             size="icon"
             onClick={onToggleCollapsed}
-            className="shrink-0"
+            className="shrink-0 h-7 w-7 p-0"
           >
             {isCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5" />
             ) : (
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="h-3.5 w-3.5" />
             )}
           </Button>
         </div>
       </div>
 
-      {/* Search and Filters */}
+      {/* Search Only */}
       <AnimatePresence>
         {!isCollapsed && (
           <motion.div
@@ -211,48 +211,17 @@ export function Sidebar({
             initial="collapsed"
             animate="expanded"
             exit="collapsed"
-            className="p-4 space-y-3"
+            className="px-4 pb-4"
           >
-            {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
               <Input
                 type="search"
-                placeholder="대화 검색..."
+                placeholder="검색..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 h-9 bg-background/50"
+                className="pl-8 h-7 text-xs bg-muted/50 border-0"
               />
-            </div>
-
-            {/* Filters */}
-            <div className="flex gap-1">
-              <Button
-                variant={filter === "all" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setFilter("all")}
-                className="flex-1 h-8 text-xs"
-              >
-                전체
-              </Button>
-              <Button
-                variant={filter === "starred" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setFilter("starred")}
-                className="flex-1 h-8 text-xs"
-              >
-                <Star className="h-3 w-3 mr-1" />
-                즐겨찾기
-              </Button>
-              <Button
-                variant={filter === "archived" ? "default" : "ghost"}
-                size="sm" 
-                onClick={() => setFilter("archived")}
-                className="flex-1 h-8 text-xs"
-              >
-                <Archive className="h-3 w-3 mr-1" />
-                보관함
-              </Button>
             </div>
           </motion.div>
         )}

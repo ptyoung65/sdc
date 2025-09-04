@@ -1,10 +1,10 @@
 from typing import List, Optional, Any, Dict
-from pydantic import BaseSettings, validator, Field
-from pydantic_settings import BaseSettings as PydanticBaseSettings
+from pydantic import Field, field_validator
+from pydantic_settings import BaseSettings
 import secrets
 
 
-class Settings(PydanticBaseSettings):
+class Settings(BaseSettings):
     # Application Settings
     APP_NAME: str = "SDC Multi-LLM AI Service"
     APP_VERSION: str = "1.0.0"
@@ -51,6 +51,20 @@ class Settings(PydanticBaseSettings):
     OPENAI_TEMPERATURE: float = 0.7
     OPENAI_MAX_TOKENS: int = 4096
     OPENAI_TIMEOUT: int = 60
+
+    # Anthropic Configuration
+    ANTHROPIC_API_KEY: Optional[str] = None
+    ANTHROPIC_MODEL: str = "claude-3-sonnet-20240229"
+    ANTHROPIC_TEMPERATURE: float = 0.7
+    ANTHROPIC_MAX_TOKENS: int = 4096
+    ANTHROPIC_TIMEOUT: int = 60
+
+    # Google Gemini Configuration
+    GEMINI_API_KEY: Optional[str] = None
+    GEMINI_MODEL: str = "gemini-pro"
+    GEMINI_TEMPERATURE: float = 0.7
+    GEMINI_MAX_TOKENS: int = 4096
+    GEMINI_TIMEOUT: int = 60
 
     # Korean Language Model Configuration
     KURE_MODEL_NAME: str = "KURE-v1"
@@ -141,7 +155,7 @@ class Settings(PydanticBaseSettings):
     DEBUG_SQL: bool = False
     ENABLE_PROFILER: bool = False
 
-    @validator("CORS_ORIGINS", pre=True)
+    @field_validator("CORS_ORIGINS", mode="before")
     def assemble_cors_origins(cls, v: str | List[str]) -> List[str]:
         if isinstance(v, str):
             return [i.strip() for i in v.split(",")]
@@ -149,7 +163,7 @@ class Settings(PydanticBaseSettings):
             return v
         raise ValueError(v)
 
-    @validator("ALLOWED_FILE_TYPES", pre=True)
+    @field_validator("ALLOWED_FILE_TYPES", mode="before")
     def assemble_file_types(cls, v: str | List[str]) -> List[str]:
         if isinstance(v, str):
             return [i.strip().lower() for i in v.split(",")]
@@ -157,7 +171,7 @@ class Settings(PydanticBaseSettings):
             return [i.lower() for i in v]
         raise ValueError(v)
 
-    @validator("SECRET_KEY", pre=True)
+    @field_validator("SECRET_KEY", mode="before")
     def validate_secret_key(cls, v: str) -> str:
         if not v:
             return secrets.token_urlsafe(32)
@@ -165,7 +179,7 @@ class Settings(PydanticBaseSettings):
             raise ValueError("SECRET_KEY must be at least 32 characters long")
         return v
 
-    @validator("DATABASE_URL", pre=True)
+    @field_validator("DATABASE_URL", mode="before")
     def validate_database_url(cls, v: str) -> str:
         if not v:
             raise ValueError("DATABASE_URL is required")
@@ -173,19 +187,19 @@ class Settings(PydanticBaseSettings):
             raise ValueError("DATABASE_URL must be a PostgreSQL URL")
         return v
 
-    @validator("OPENAI_TEMPERATURE")
+    @field_validator("OPENAI_TEMPERATURE")
     def validate_openai_temperature(cls, v: float) -> float:
         if not 0.0 <= v <= 2.0:
             raise ValueError("OPENAI_TEMPERATURE must be between 0.0 and 2.0")
         return v
 
-    @validator("SEMANTIC_SEARCH_THRESHOLD")
+    @field_validator("SEMANTIC_SEARCH_THRESHOLD")
     def validate_search_threshold(cls, v: float) -> float:
         if not 0.0 <= v <= 1.0:
             raise ValueError("SEMANTIC_SEARCH_THRESHOLD must be between 0.0 and 1.0")
         return v
 
-    @validator("HYBRID_SEARCH_SEMANTIC_WEIGHT", "HYBRID_SEARCH_KEYWORD_WEIGHT")
+    @field_validator("HYBRID_SEARCH_SEMANTIC_WEIGHT", "HYBRID_SEARCH_KEYWORD_WEIGHT")
     def validate_search_weights(cls, v: float) -> float:
         if not 0.0 <= v <= 1.0:
             raise ValueError("Search weights must be between 0.0 and 1.0")
@@ -233,9 +247,9 @@ def validate_configuration():
         if settings.DEBUG:
             errors.append("DEBUG should be False in production")
     
-    # Check AI service configuration
-    if not settings.OPENAI_API_KEY:
-        errors.append("OPENAI_API_KEY is required for AI services")
+    # Check AI service configuration - at least one provider must be configured
+    if not any([settings.OPENAI_API_KEY, settings.ANTHROPIC_API_KEY, settings.GEMINI_API_KEY]):
+        errors.append("At least one AI provider API key (OPENAI, ANTHROPIC, or GEMINI) is required")
     
     # Validate search weights sum to approximately 1
     if abs((settings.HYBRID_SEARCH_SEMANTIC_WEIGHT + settings.HYBRID_SEARCH_KEYWORD_WEIGHT) - 1.0) > 0.01:

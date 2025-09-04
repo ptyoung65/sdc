@@ -75,30 +75,33 @@ class LLMService:
         return {
             LLMProvider.OPENAI: LLMConfig(
                 provider=LLMProvider.OPENAI,
-                model_name="gpt-4o-mini",
+                model_name=getattr(settings, 'OPENAI_MODEL', 'gpt-4-turbo-preview'),
                 api_key=getattr(settings, 'OPENAI_API_KEY', None),
-                max_tokens=4000,
-                temperature=0.7,
+                max_tokens=getattr(settings, 'OPENAI_MAX_TOKENS', 4000),
+                temperature=getattr(settings, 'OPENAI_TEMPERATURE', 0.7),
+                timeout=getattr(settings, 'OPENAI_TIMEOUT', 60),
                 supports_streaming=True,
                 supports_function_calling=True,
                 cost_per_1k_tokens=0.00015
             ),
             LLMProvider.ANTHROPIC: LLMConfig(
                 provider=LLMProvider.ANTHROPIC,
-                model_name="claude-3-5-sonnet-20241022",
+                model_name=getattr(settings, 'ANTHROPIC_MODEL', 'claude-3-sonnet-20240229'),
                 api_key=getattr(settings, 'ANTHROPIC_API_KEY', None),
-                max_tokens=4000,
-                temperature=0.7,
+                max_tokens=getattr(settings, 'ANTHROPIC_MAX_TOKENS', 4000),
+                temperature=getattr(settings, 'ANTHROPIC_TEMPERATURE', 0.7),
+                timeout=getattr(settings, 'ANTHROPIC_TIMEOUT', 60),
                 supports_streaming=True,
                 supports_function_calling=True,
                 cost_per_1k_tokens=0.003
             ),
             LLMProvider.GOOGLE: LLMConfig(
                 provider=LLMProvider.GOOGLE,
-                model_name="gemini-1.5-pro",
-                api_key=getattr(settings, 'GOOGLE_API_KEY', None),
-                max_tokens=4000,
-                temperature=0.7,
+                model_name=getattr(settings, 'GEMINI_MODEL', 'gemini-pro'),
+                api_key=getattr(settings, 'GEMINI_API_KEY', None),
+                max_tokens=getattr(settings, 'GEMINI_MAX_TOKENS', 4000),
+                temperature=getattr(settings, 'GEMINI_TEMPERATURE', 0.7),
+                timeout=getattr(settings, 'GEMINI_TIMEOUT', 60),
                 supports_streaming=True,
                 supports_function_calling=True,
                 cost_per_1k_tokens=0.00125

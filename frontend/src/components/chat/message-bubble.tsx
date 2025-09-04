@@ -139,7 +139,7 @@ export function MessageBubble({
                   remarkPlugins={[remarkGfm]}
                   rehypePlugins={[rehypeHighlight]}
                   components={{
-                    code: ({ node, inline, className, children, ...props }) => (
+                    code: ({ node, inline, className, children, ...props }: any) => (
                       <code
                         className={cn(
                           inline 

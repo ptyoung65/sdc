@@ -3,54 +3,192 @@
 @tailwind utilities;
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100;200;300;400;500;600;700;800&display=swap');
 
 @layer base {
   :root {
+    /* Premium Light Theme - Clean White with Black Accents */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 0 0% 0%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 222.2 84% 4.9%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96%;
-    --accent-foreground: 222.2 84% 4.9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-    --font-inter: 'Inter', system-ui, sans-serif;
-    --font-jetbrains-mono: 'JetBrains Mono', Consolas, monospace;
+    --popover-foreground: 0 0% 0%;
+    --primary: 0 0% 0%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 97%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 0 0% 94%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%;
+    --input: 0 0% 96%;
+    --ring: 0 0% 0%;
+    --radius: 0.75rem;
+    --font-inter: 'Noto Sans KR', 'Inter', system-ui, sans-serif;
+    --font-jetbrains-mono: 'JetBrains Mono', 'Noto Sans KR', Consolas, monospace;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 84% 4.9%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 94.1%;
+    /* Premium Dark Theme - Deep Black with White Accents */
+    --background: 0 0% 2%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 4%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 4%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 8%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 6%;
+    --muted-foreground: 0 0% 55%;
+    --accent: 0 0% 10%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 14%;
+    --input: 0 0% 6%;
+    --ring: 0 0% 100%;
+  }
+
+  /* Ocean Theme - Fallback CSS (JavaScript will override these) */
+  html.theme-ocean:root {
+    --background: 210 100% 97%;
+    --foreground: 210 40% 8%;
+    --card: 210 100% 100%;
+    --card-foreground: 210 40% 8%;
+    --popover: 210 100% 100%;
+    --popover-foreground: 210 40% 8%;
+    --primary: 210 90% 45%;
+    --primary-foreground: 210 100% 97%;
+    --secondary: 210 60% 90%;
+    --secondary-foreground: 210 40% 8%;
+    --muted: 210 60% 94%;
+    --muted-foreground: 210 30% 40%;
+    --accent: 210 80% 88%;
+    --accent-foreground: 210 40% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 40% 85%;
+    --input: 210 60% 94%;
+    --ring: 210 90% 45%;
+  }
+
+  html.dark.theme-ocean:root {
+    --background: 210 100% 2%;
+    --foreground: 210 60% 92%;
+    --card: 210 100% 4%;
+    --card-foreground: 210 60% 92%;
+    --popover: 210 100% 4%;
+    --popover-foreground: 210 60% 92%;
+    --primary: 210 90% 60%;
+    --primary-foreground: 210 100% 2%;
+    --secondary: 210 40% 8%;
+    --secondary-foreground: 210 60% 92%;
+    --muted: 210 40% 6%;
+    --muted-foreground: 210 30% 50%;
+    --accent: 210 40% 10%;
+    --accent-foreground: 210 60% 92%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 40% 12%;
+    --input: 210 40% 6%;
+    --ring: 210 90% 60%;
+  }
+
+  /* Forest Theme */
+  html.theme-forest:root {
+    --background: 120 30% 97%;
+    --foreground: 120 40% 8%;
+    --card: 120 30% 100%;
+    --card-foreground: 120 40% 8%;
+    --popover: 120 30% 100%;
+    --popover-foreground: 120 40% 8%;
+    --primary: 120 60% 35%;
+    --primary-foreground: 120 30% 97%;
+    --secondary: 120 30% 90%;
+    --secondary-foreground: 120 40% 8%;
+    --muted: 120 30% 94%;
+    --muted-foreground: 120 20% 40%;
+    --accent: 120 40% 88%;
+    --accent-foreground: 120 40% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 120 30% 85%;
+    --input: 120 30% 94%;
+    --ring: 120 60% 35%;
+  }
+
+  html.dark.theme-forest:root {
+    --background: 120 30% 2%;
+    --foreground: 120 20% 92%;
+    --card: 120 30% 4%;
+    --card-foreground: 120 20% 92%;
+    --popover: 120 30% 4%;
+    --popover-foreground: 120 20% 92%;
+    --primary: 120 50% 55%;
+    --primary-foreground: 120 30% 2%;
+    --secondary: 120 20% 8%;
+    --secondary-foreground: 120 20% 92%;
+    --muted: 120 20% 6%;
+    --muted-foreground: 120 15% 50%;
+    --accent: 120 20% 10%;
+    --accent-foreground: 120 20% 92%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 120 20% 12%;
+    --input: 120 20% 6%;
+    --ring: 120 50% 55%;
+  }
+
+  /* Rose Theme */
+  html.theme-rose:root {
+    --background: 350 40% 98%;
+    --foreground: 350 60% 8%;
+    --card: 350 40% 100%;
+    --card-foreground: 350 60% 8%;
+    --popover: 350 40% 100%;
+    --popover-foreground: 350 60% 8%;
+    --primary: 350 80% 50%;
+    --primary-foreground: 350 40% 98%;
+    --secondary: 350 40% 92%;
+    --secondary-foreground: 350 60% 8%;
+    --muted: 350 40% 95%;
+    --muted-foreground: 350 30% 40%;
+    --accent: 350 50% 90%;
+    --accent-foreground: 350 60% 8%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 350 30% 88%;
+    --input: 350 40% 95%;
+    --ring: 350 80% 50%;
+  }
+
+  html.dark.theme-rose:root {
+    --background: 350 40% 2%;
+    --foreground: 350 30% 92%;
+    --card: 350 40% 4%;
+    --card-foreground: 350 30% 92%;
+    --popover: 350 40% 4%;
+    --popover-foreground: 350 30% 92%;
+    --primary: 350 70% 65%;
+    --primary-foreground: 350 40% 2%;
+    --secondary: 350 30% 8%;
+    --secondary-foreground: 350 30% 92%;
+    --muted: 350 30% 6%;
+    --muted-foreground: 350 20% 50%;
+    --accent: 350 30% 10%;
+    --accent-foreground: 350 30% 92%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 350 30% 12%;
+    --input: 350 30% 6%;
+    --ring: 350 70% 65%;
   }
 }
 
@@ -189,4 +327,5 @@
   .gradient-text {
     @apply bg-gradient-to-r from-primary to-blue-600 bg-clip-text text-transparent;
   }
+  
 }

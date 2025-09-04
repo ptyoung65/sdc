@@ -25,12 +25,11 @@ export const useAuthStore = create<AuthStore>()(
       user: null,
       isAuthenticated: false,
       isLoading: false,
-      error: undefined,
 
       // Actions
       login: async (email: string, password: string) => {
         try {
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           // TODO: Replace with actual API call
           // const response = await authApi.login({ email, password })
@@ -81,13 +80,12 @@ export const useAuthStore = create<AuthStore>()(
         set({
           user: null,
           isAuthenticated: false,
-          error: undefined,
-        })
+        } as Partial<AuthStore>)
       },
 
       register: async (data) => {
         try {
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           // Validate passwords match
           if (data.password !== data.confirmPassword) {
@@ -134,7 +132,7 @@ export const useAuthStore = create<AuthStore>()(
 
       updateProfile: async (data) => {
         try {
-          set({ isLoading: true, error: undefined })
+          set({ isLoading: true })
 
           const currentUser = get().user
           if (!currentUser) {
@@ -186,7 +184,9 @@ export const useAuthStore = create<AuthStore>()(
       },
 
       clearError: () => {
-        set({ error: undefined })
+        const state = get()
+        delete (state as any).error
+        set(state)
       },
     }),
     {

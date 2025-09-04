@@ -36,6 +36,14 @@ export enum MessageRole {
   SYSTEM = 'system'
 }
 
+export interface StreamingMessage {
+  type: 'content' | 'metadata' | 'error' | 'done'
+  content?: string
+  sources?: DocumentSource[]
+  error?: string
+  metadata?: any
+}
+
 export interface MessageMetadata {
   model?: string
   temperature?: number
@@ -46,6 +54,11 @@ export interface MessageMetadata {
   }
   processingTime?: number
   confidence?: number
+  attachments?: {
+    name: string
+    size: number
+    type: string
+  }[]
 }
 
 export interface Conversation {
@@ -178,16 +191,7 @@ export interface ApiError {
   timestamp: string
 }
 
-// Chat streaming types
-export interface StreamingMessage {
-  id: string
-  delta: string
-  finished: boolean
-  metadata?: {
-    model?: string
-    tokens?: number
-  }
-}
+// Chat streaming types - removed duplicate, using the one defined earlier
 
 export interface ChatRequest {
   message: string

@@ -1,0 +1,171 @@
+id: sample_auth_system
+version: 1.0.0
+goal:
+  description: Implement a secure JWT-based authentication system
+  businessValue: Enable secure user authentication and session management
+  userImpact: Users can securely register, login, and maintain sessions
+  successCriteria:
+    - Secure user registration with email verification
+    - JWT token generation and validation
+    - Password reset functionality
+    - Session management with refresh tokens
+
+context:
+  documentation:
+    - source: JWT Best Practices
+      content: Use RS256 algorithm for production, include expiration, use refresh tokens
+      relevance: Core security implementation
+    - source: OWASP Auth Guidelines
+      content: Implement rate limiting, use secure password hashing (bcrypt), validate inputs
+      relevance: Security standards
+  
+  codePatterns:
+    - pattern: Middleware Authentication
+      example: |
+        const authMiddleware = async (req, res, next) => {
+          const token = req.headers.authorization?.split(' ')[1];
+          if (!token) return res.status(401).json({ error: 'No token provided' });
+          try {
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            req.user = decoded;
+            next();
+          } catch (error) {
+            return res.status(401).json({ error: 'Invalid token' });
+          }
+        };
+      usage: Apply to protected routes
+    
+    - pattern: Password Hashing
+      example: |
+        const bcrypt = require('bcrypt');
+        const saltRounds = 12;
+        const hashedPassword = await bcrypt.hash(plainPassword, saltRounds);
+      usage: Hash passwords before storing
+  
+  technicalConstraints:
+    - Node.js version >= 18.0.0
+    - Use environment variables for secrets
+    - Implement proper CORS configuration
+    - Database must support transactions
+  
+  gotchas:
+    - issue: JWT tokens can't be invalidated server-side
+      solution: Implement token blacklisting or use short expiration times with refresh tokens
+    - issue: Timing attacks on password comparison
+      solution: Use constant-time comparison functions from crypto library
+    - issue: Email enumeration through registration
+      solution: Return same response regardless of email existence
+
+implementation:
+  tasks:
+    - id: setup_auth_schema
+      description: Create database schema for users and sessions
+      validation: Schema includes all required fields with proper constraints
+    
+    - id: implement_registration
+      description: Implement user registration endpoint with validation
+      dependencies: [setup_auth_schema]
+      validation: Validates input, hashes password, stores user, sends verification email
+    
+    - id: implement_login
+      description: Create login endpoint with JWT generation
+      dependencies: [setup_auth_schema]
+      validation: Validates credentials, generates JWT and refresh token
+    
+    - id: implement_middleware
+      description: Create authentication middleware for protected routes
+      dependencies: [implement_login]
+      validation: Correctly validates and decodes JWT tokens
+    
+    - id: implement_refresh
+      description: Implement token refresh mechanism
+      dependencies: [implement_login]
+      validation: Generates new access token from valid refresh token
+    
+    - id: implement_password_reset
+      description: Create password reset flow with email verification
+      dependencies: [setup_auth_schema]
+      validation: Secure token generation, email sending, password update
+
+  pseudocode: |
+    // Registration Flow
+    1. Validate input (email, password strength)
+    2. Check if email already exists
+    3. Hash password with bcrypt
+    4. Generate verification token
+    5. Store user in database (unverified state)
+    6. Send verification email
+    7. Return success response
+    
+    // Login Flow
+    1. Validate input
+    2. Find user by email
+    3. Compare password with hash
+    4. Generate JWT access token (15 min expiry)
+    5. Generate refresh token (7 days expiry)
+    6. Store refresh token in database
+    7. Return tokens to client
+    
+    // Token Refresh Flow
+    1. Validate refresh token
+    2. Check if token exists in database
+    3. Check if token is expired
+    4. Generate new access token
+    5. Optionally rotate refresh token
+    6. Return new access token
+
+  specifications:
+    inputs:
+      - registration: { email: string, password: string, name: string }
+      - login: { email: string, password: string }
+      - refresh: { refreshToken: string }
+      - resetPassword: { token: string, newPassword: string }
+    outputs:
+      - registration: { success: boolean, message: string }
+      - login: { accessToken: string, refreshToken: string, user: object }
+      - refresh: { accessToken: string }
+      - resetPassword: { success: boolean, message: string }
+    performance:
+      maxResponseTime: 200ms
+      hashingTime: 100-200ms
+      tokenGenerationTime: 10ms
+
+validation:
+  syntaxChecks:
+    - All endpoints return proper HTTP status codes
+    - Error messages don't leak sensitive information
+    - All database queries use parameterized statements
+    - Environment variables are properly validated
+  
+  unitTests:
+    - name: Password Hashing Test
+      input: { password: "TestPassword123!" }
+      expectedOutput: { hashed: true, verifiable: true }
+    
+    - name: JWT Generation Test
+      input: { userId: "123", email: "test@example.com" }
+      expectedOutput: { valid: true, decoded: true }
+    
+    - name: Input Validation Test
+      input: { email: "invalid-email", password: "weak" }
+      expectedOutput: { valid: false, errors: ["Invalid email", "Password too weak"] }
+  
+  integrationTests:
+    - name: Complete Registration Flow
+      scenario: User registers, receives email, verifies account, logs in
+      expectedBehavior: User can access protected resources after verification
+    
+    - name: Token Refresh Flow
+      scenario: Access token expires, client uses refresh token
+      expectedBehavior: New access token is generated and works correctly
+    
+    - name: Password Reset Flow
+      scenario: User requests reset, receives email, resets password, logs in
+      expectedBehavior: Old password no longer works, new password allows login
+
+metadata:
+  createdAt: "2024-01-09T10:00:00Z"
+  updatedAt: "2024-01-09T10:00:00Z"
+  author: system
+  tags: [authentication, security, jwt, backend]
+  priority: high

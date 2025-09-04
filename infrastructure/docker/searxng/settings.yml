@@ -1,0 +1,100 @@
+# SearxNG Configuration for SDC
+
+general:
+  debug: false
+  instance_name: "SDC SearxNG"
+  enable_metrics: true
+
+brand:
+  new_issue_url: false
+  docs_url: false
+  public_instances: false
+  wiki_url: false
+  issue_url: false
+
+search:
+  safe_search: 1
+  autocomplete: "google"
+  autocomplete_min: 4
+  default_lang: "ko"
+  formats:
+    - html
+    - json
+
+server:
+  port: 8080
+  bind_address: "0.0.0.0"
+  secret_key: "your-secret-key-change-this"
+  base_url: false
+  image_proxy: false
+  method: "POST"
+
+outgoing:
+  request_timeout: 10.0
+  useragent_suffix: "SDC-Bot"
+  pool_connections: 100
+  pool_maxsize: 10
+  enable_http2: true
+
+engines:
+  - name: google
+    engine: google
+    shortcut: g
+    disabled: false
+    categories: general
+    weight: 1
+
+  - name: bing
+    engine: bing
+    shortcut: b
+    disabled: false
+    categories: general
+    weight: 1
+
+  - name: duckduckgo
+    engine: duckduckgo
+    shortcut: ddg
+    disabled: false
+    categories: general
+    weight: 1
+
+  - name: wikipedia
+    engine: wikipedia
+    shortcut: wp
+    disabled: false
+    categories: general
+    weight: 1
+
+  - name: arxiv
+    engine: arxiv
+    shortcut: arx
+    disabled: false
+    categories: science
+    weight: 1
+
+  - name: github
+    engine: github
+    shortcut: gh
+    disabled: false
+    categories: it
+    weight: 1
+
+categories_as_tabs:
+  general:
+    - general
+  images:
+    - images
+  videos:
+    - videos
+  news:
+    - news
+  science:
+    - science
+  it:
+    - it
+
+doi_resolvers:
+  doi.org: 'https://dx.doi.org/'
+  doai.io: 'https://dissem.in/'
+  oadoi.org: 'https://oadoi.org/'
+  sci-hub.se: 'https://sci-hub.se/'
